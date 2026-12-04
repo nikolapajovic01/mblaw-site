@@ -261,12 +261,14 @@ export default function MbLawHero({
         >
           <Link
             href={getNavHref("contact", locale)}
+            data-track-cta="hero_kontakt"
             className="inline-flex h-[50px] shrink-0 items-center whitespace-nowrap bg-[#C78B3E] px-4 text-[11px] font-semibold tracking-[0.08em] text-[#120F0A] no-underline transition-colors hover:bg-[#D89B4C] sm:h-[52px] sm:px-8 sm:text-[11px] sm:tracking-[0.17em]"
           >
             {dict.hero.ctaPrimary}
           </Link>
           <Link
             href={getNavHref("practiceAreas", locale)}
+            data-track-cta="hero_oblasti_rada"
             className="group inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap text-[10.5px] font-semibold tracking-[0.06em] text-[#CFC9BF] no-underline transition-colors hover:text-[#F1EEE7] sm:min-h-0 sm:text-[12.5px] sm:font-medium sm:tracking-[0.15em]"
           >
             <span className="inline-flex items-center gap-1.5 border-b border-[#3A3831] pb-1.5 leading-none transition-colors group-hover:border-[#C78B3E]">

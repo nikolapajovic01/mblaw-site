@@ -5,6 +5,15 @@ export type ContactPayload = {
   area: string;
   message: string;
   website: string;
+  /** practiceMenuGroups slug of the chosen area, or "" (becomes the Evolio formType). */
+  areaSlug: string;
+  /** Optional marketing consent, email only. Unticked by default. */
+  consentEmail: boolean;
+  /** The exact consent sentence the visitor saw next to the checkbox. */
+  consentText: string;
+  /** Raw touch data from the browser; sanitized before it is sent anywhere. */
+  attribution: unknown;
+  pageUrl: string;
 };
 
 export type ContactFieldError = "name" | "email" | "message";
@@ -24,6 +33,11 @@ export function parseContactPayload(input: unknown): ContactPayload {
     area: asString(body.area, 120),
     message: asString(body.message, 4000),
     website: asString(body.website, 120),
+    areaSlug: asString(body.areaSlug, 80),
+    consentEmail: body.consentEmail === true,
+    consentText: asString(body.consentText, 600),
+    attribution: body.attribution,
+    pageUrl: asString(body.pageUrl, 500),
   };
 }
 

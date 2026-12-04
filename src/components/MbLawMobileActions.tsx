@@ -84,6 +84,7 @@ export default function MbLawMobileActions({
 
       <a
         href={TELEGRAM_HREF}
+        data-track-cta="telegram"
         aria-label={dict.openTelegram}
         target="_blank"
         rel="noopener noreferrer"

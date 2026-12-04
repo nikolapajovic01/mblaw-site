@@ -39,7 +39,7 @@ export default function MbLawLegalDoc({
 
             <div className="mt-12 flex flex-col gap-10">
               {doc.sections.map((section, index) => (
-                <section key={section.heading}>
+                <section key={section.heading} id={section.id} className="scroll-mt-8">
                   <h2
                     className="text-[22px] font-bold leading-[1.25] tracking-[-0.015em] md:text-[24px] mb-light-heading"
                     style={{ fontFamily: "var(--font-mb-serif), Georgia, serif" }}
@@ -57,6 +57,45 @@ export default function MbLawLegalDoc({
                       <p key={paragraph.slice(0, 40)}>{paragraph}</p>
                     ))}
                   </div>
+                  {section.table ? (
+                    <div className="mt-6 overflow-x-auto">
+                      <table
+                        lang={intlTags[locale]}
+                        className="w-full min-w-[520px] border-collapse text-left text-[14px] leading-[1.55] mb-light-body"
+                      >
+                        <thead>
+                          <tr className="border-b border-[#C9C0AF]">
+                            {section.table.head.map((cell) => (
+                              <th
+                                key={cell}
+                                scope="col"
+                                className="py-2.5 pr-4 text-[11px] font-semibold tracking-[0.16em] text-[#6B6459] uppercase"
+                              >
+                                {cell}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {section.table.rows.map((row) => (
+                            <tr key={row[0]} className="border-b border-[#DCD4C5] align-top">
+                              {row.map((cell, cellIndex) =>
+                                cellIndex === 0 ? (
+                                  <th key={cellIndex} scope="row" className="py-2.5 pr-4 font-mono text-[13px] font-normal text-[#171512]">
+                                    {cell}
+                                  </th>
+                                ) : (
+                                  <td key={cellIndex} className="py-2.5 pr-4">
+                                    {cell}
+                                  </td>
+                                )
+                              )}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : null}
                 </section>
               ))}
             </div>

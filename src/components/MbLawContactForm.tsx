@@ -1,8 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { defaultLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/dictionaries";
+import { getLegalHref } from "@/i18n/nav";
+import { getAttribution } from "@/tracking/attribution";
+import { track } from "@/tracking/track";
+import { contactFormType } from "@/tracking/tracking.config";
 
 const EMAIL = "office@mblaw.rs";
 
@@ -24,6 +29,7 @@ export default function MbLawContactForm({
   const dict = getDictionary(locale).contactForm;
   const [status, setStatus] = useState<"idle" | "sent" | "sending">("idle");
   const [error, setError] = useState("");
+  const consentText = `${dict.consentBefore}${dict.consentLink}${dict.consentAfter}`;
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -33,7 +39,13 @@ export default function MbLawContactForm({
     const name = String(data.get("name") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
     const phone = String(data.get("phone") ?? "").trim();
-    const area = String(data.get("area") ?? "").trim();
+    const areaSlug = String(data.get("area") ?? "").trim();
+    const areaSelect = form.elements.namedItem("area");
+    const area =
+      areaSlug && areaSelect instanceof HTMLSelectElement
+        ? (areaSelect.selectedOptions[0]?.text ?? "").trim()
+        : "";
+    const consentEmail = data.get("consentEmail") === "on";
     const message = String(data.get("message") ?? "").trim();
     const website = String(data.get("website") ?? "").trim();
 
@@ -57,7 +69,19 @@ export default function MbLawContactForm({
       const response = await fetch("/api/kontakt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, phone, area, message, website }),
+        body: JSON.stringify({
+          name,
+          email,
+          phone,
+          area,
+          areaSlug,
+          message,
+          website,
+          consentEmail,
+          consentText,
+          attribution: getAttribution(),
+          pageUrl: `${location.origin}${location.pathname}`,
+        }),
       });
       if (!response.ok) {
         setStatus("idle");
@@ -65,6 +89,7 @@ export default function MbLawContactForm({
         return;
       }
       setStatus("sent");
+      track("generate_lead", { form_type: contactFormType(areaSlug) });
     } catch {
       setStatus("idle");
       setError(dict.errorSend);
@@ -160,7 +185,7 @@ export default function MbLawContactForm({
             >
               <option value="">{dict.areaPlaceholder}</option>
               {areas.map((area) => (
-                <option key={area.slug} value={area.title}>
+                <option key={area.slug} value={area.slug}>
                   {area.title}
                 </option>
               ))}
@@ -194,6 +219,26 @@ export default function MbLawContactForm({
           required
           className={`${fieldClass} resize-y`}
         />
+      </label>
+
+      <label className="mt-8 flex max-w-[64ch] cursor-pointer items-start gap-3 text-[13px] leading-[1.6] text-[#A39E94]">
+        <input
+          id="contact-consent-email"
+          name="consentEmail"
+          type="checkbox"
+          defaultChecked={false}
+          className="mt-[3px] h-4 w-4 shrink-0 cursor-pointer accent-[#C78B3E]"
+        />
+        <span>
+          {dict.consentBefore}
+          <Link
+            href={getLegalHref("privacy", locale)}
+            className="text-[#D5CFC6] underline decoration-[#C78B3E]/50 underline-offset-4 transition-colors hover:text-[#C78B3E]"
+          >
+            {dict.consentLink}
+          </Link>
+          {dict.consentAfter}
+        </span>
       </label>
 
       <div className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">

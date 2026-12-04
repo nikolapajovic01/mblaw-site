@@ -2,6 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Newsreader, Instrument_Sans, Lora, Manrope } from "next/font/google";
 import MbLawMobileActions from "@/components/MbLawMobileActions";
+import ConsentBanner from "@/tracking/ConsentBanner";
+import TrackingHead from "@/tracking/TrackingHead";
+import TrackingProvider from "@/tracking/TrackingProvider";
+import { isTrackingEnabled } from "@/tracking/tracking.config";
 import { locales, htmlLang, isLocale } from "@/i18n/config";
 import { getDictionary } from "@/dictionaries";
 import { FIRM, OG_IMAGE, SITE_URL, jsonLdString, organizationJsonLd } from "@/lib/seo";
@@ -116,6 +120,8 @@ export default async function RootLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
+  const trackingEnabled = isTrackingEnabled();
+
   const fontVariables =
     locale === "ru" ? `${lora.variable} ${manrope.variable}` : `${newsreader.variable} ${instrumentSans.variable}`;
 
@@ -125,6 +131,8 @@ export default async function RootLayout({
         className={`${fontVariables} flex min-h-dvh flex-col bg-[#1B1916]`}
         style={{ fontFamily: "var(--font-mb-sans), Helvetica, sans-serif" }}
       >
+        {/* Consent Mode v2 defaults: must run before any Google tag. */}
+        {trackingEnabled ? <TrackingHead /> : null}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -133,6 +141,8 @@ export default async function RootLayout({
         />
         {children}
         <MbLawMobileActions locale={locale} />
+        <ConsentBanner locale={locale} />
+        <TrackingProvider enabled={trackingEnabled} />
       </body>
     </html>
   );

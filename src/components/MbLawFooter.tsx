@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { openConsentSettings } from "@/tracking/consent";
 import type { CSSProperties } from "react";
 import { practiceMenuGroups } from "@/data/practice-areas";
 import { defaultLocale, type Locale } from "@/i18n/config";
@@ -221,6 +222,13 @@ export default function MbLawFooter({
             >
               {dict.footer.termsOfUse}
             </Link>
+            <button
+              type="button"
+              onClick={openConsentSettings}
+              className="cursor-pointer bg-transparent p-0 text-[12.5px] text-[#6B6459] transition-colors hover:text-[#C78B3E]"
+            >
+              {dict.footer.cookieSettings}
+            </button>
           </div>
         </div>
       </div>

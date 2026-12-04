@@ -132,6 +132,7 @@ export type Dictionary = {
     rights: string;
     privacyPolicy: string;
     termsOfUse: string;
+    cookieSettings: string;
   };
   mobileActions: {
     scrollTop: string;
@@ -163,6 +164,26 @@ export type Dictionary = {
     errorEmail: string;
     errorMessage: string;
     errorSend: string;
+    /** Marketing consent checkbox: before + link (privacy policy) + after, shown as one sentence. */
+    consentBefore: string;
+    consentLink: string;
+    consentAfter: string;
+  };
+  consent: {
+    title: string;
+    body: string;
+    learnMore: string;
+    acceptAll: string;
+    reject: string;
+    settings: string;
+    save: string;
+    necessary: string;
+    necessaryDesc: string;
+    alwaysOn: string;
+    analytics: string;
+    analyticsDesc: string;
+    marketing: string;
+    marketingDesc: string;
   };
   common: {
     firstStepCta: string;
@@ -178,6 +199,12 @@ export type LegalDocument = {
   title: string;
   updated: string;
   intro: string;
-  sections: { heading: string; paragraphs: string[] }[];
+  sections: {
+    heading: string;
+    paragraphs: string[];
+    /** Anchor id, e.g. "kolacici" for /politika-privatnosti#kolacici. */
+    id?: string;
+    table?: { head: string[]; rows: string[][] };
+  }[];
   otherPage: string;
 };
