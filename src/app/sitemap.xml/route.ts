@@ -77,11 +77,19 @@ ${links}${lastmod}
   </url>`;
   });
 
+  // Browsers run this script to show the sitemap as a clickable page (Chrome removed
+  // XSLT, so a stylesheet no longer works). It sits inside the first <url>, where the
+  // sitemap schema allows elements from other namespaces; crawlers ignore it.
+  const allEntries = [...entries, ...postEntries];
+  allEntries[0] = allEntries[0].replace(
+    "</loc>",
+    '</loc>\n    <xhtml:script src="/sitemap.js" />'
+  );
+
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${[...entries, ...postEntries].join("\n")}
+${allEntries.join("\n")}
 </urlset>
 `;
 
