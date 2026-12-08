@@ -17,6 +17,7 @@ import {
   type PracticeAreaSection,
   type PracticeMenuGroup,
 } from "@/data/practice-areas";
+import { getPracticeSeo } from "@/data/practice-seo";
 import { isLocale, defaultLocale, htmlLang, type Locale } from "@/i18n/config";
 import { getNavHref, getPracticeGroupHref } from "@/i18n/nav";
 import { getDictionary } from "@/dictionaries";
@@ -92,19 +93,21 @@ export async function generateMetadata({
 
   if (area) {
     const localized = localizedArea(area, content);
+    const seo = getPracticeSeo(area.slug, locale);
     return pageMetadata({
       locale,
       path: `${PATH}/${area.slug}`,
-      title: withTitleSuffix(localized.title, dict.meta.practiceTitleSuffix),
-      description: localized.summary,
+      title: seo?.title ?? withTitleSuffix(localized.title, dict.meta.practiceTitleSuffix),
+      description: seo?.description ?? localized.summary,
     });
   }
   if (group) {
+    const seo = getPracticeSeo(group.slug, locale);
     return pageMetadata({
       locale,
       path: `${PATH}/${group.slug}`,
-      title: withTitleSuffix(groupTitle(group, dict), dict.meta.practiceTitleSuffix),
-      description: groupSummary(group, content),
+      title: seo?.title ?? withTitleSuffix(groupTitle(group, dict), dict.meta.practiceTitleSuffix),
+      description: seo?.description ?? groupSummary(group, content),
     });
   }
 
@@ -129,6 +132,7 @@ export default async function PracticeAreaPage({
   const rawArea = getPracticeArea(slug);
   if (!rawArea) notFound();
   const area = localizedArea(rawArea, content);
+  const seo = getPracticeSeo(area.slug, locale);
 
   const group = getPracticeGroupForArea(slug);
   const groupSlugs = group?.areaSlugs ?? [];
@@ -147,8 +151,8 @@ export default async function PracticeAreaPage({
         "@type": "WebPage",
         "@id": `${url}#page`,
         url,
-        name: area.title,
-        description: area.summary,
+        name: seo?.title ?? area.title,
+        description: seo?.description ?? area.summary,
         inLanguage: htmlLang[locale],
         isPartOf: { "@id": WEBSITE_ID },
         mainEntity: { "@id": `${url}#service` },
@@ -157,6 +161,7 @@ export default async function PracticeAreaPage({
         "@type": "Service",
         "@id": `${url}#service`,
         name: area.title,
+        ...(seo ? { alternateName: seo.heading } : {}),
         serviceType: area.title,
         description: area.summary,
         url,
@@ -207,7 +212,7 @@ export default async function PracticeAreaPage({
             </Link>
           ) : (
             <span className="mt-6 block text-[10.5px] tracking-[0.26em] mb-light-eyebrow">
-              {dict.practiceAreas.eyebrow}
+              {seo ? area.title.toUpperCase() : dict.practiceAreas.eyebrow}
             </span>
           )}
           <h1
@@ -216,9 +221,9 @@ export default async function PracticeAreaPage({
             }`}
             style={{ fontFamily: "var(--font-mb-serif), Georgia, serif" }}
           >
-            {area.title}
+            {seo?.heading ?? area.title}
           </h1>
-          {area.intro.map((paragraph, i) => (
+          {(seo ? [seo.lead, ...area.intro] : area.intro).map((paragraph, i) => (
             <p
               key={paragraph.slice(0, 32)}
               className={`text-[16px] leading-[1.75] md:text-[17px] mb-light-body mb-prose ${
@@ -300,6 +305,7 @@ function PracticeGroupHub({
     .map((item) => localizedArea(item, content));
   const title = groupTitle(group, dict);
   const summary = groupSummary(group, content);
+  const seo = getPracticeSeo(group.slug, locale);
   const groupNo = String(practiceMenuGroups.findIndex((item) => item.slug === group.slug) + 1).padStart(
     2,
     "0",
@@ -312,8 +318,8 @@ function PracticeGroupHub({
       {
         "@type": "CollectionPage",
         "@id": `${url}#page`,
-        name: title,
-        description: summary,
+        name: seo?.title ?? title,
+        description: seo?.description ?? summary,
         url,
         inLanguage: htmlLang[locale],
         isPartOf: { "@id": WEBSITE_ID },
@@ -374,14 +380,22 @@ function PracticeGroupHub({
           <div className="h-px w-16 bg-[#C78B3E]" />
           <span className="mt-6 block text-[10.5px] tracking-[0.26em] mb-light-eyebrow">
             {dict.practiceAreas.groupPrefix} · {groupNo}
+            {seo ? ` · ${title.toUpperCase()}` : null}
           </span>
           <h1
             className="mt-5 max-w-[16ch] text-[32px] font-bold leading-[1.12] tracking-[-0.02em] sm:text-[40px] md:text-[46px] mb-light-heading"
             style={{ fontFamily: "var(--font-mb-serif), Georgia, serif" }}
           >
-            {title}
+            {seo?.heading ?? title}
           </h1>
-          <p className="mt-6 text-[16px] leading-[1.75] md:text-[17px] mb-light-body mb-prose">
+          {seo ? (
+            <p className="mt-6 text-[16px] leading-[1.75] md:text-[17px] mb-light-body mb-prose">
+              {seo.lead}
+            </p>
+          ) : null}
+          <p
+            className={`${seo ? "mt-5" : "mt-6"} text-[16px] leading-[1.75] md:text-[17px] mb-light-body mb-prose`}
+          >
             {summary}
           </p>
         </div>

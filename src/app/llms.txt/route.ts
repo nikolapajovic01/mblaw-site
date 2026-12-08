@@ -1,4 +1,5 @@
 import { practiceAreas } from "@/data/practice-areas";
+import { getPracticeSeo } from "@/data/practice-seo";
 import { getPublishedAttorneys } from "@/data/team";
 import { getDictionary, getPracticeContent } from "@/dictionaries";
 import { FIRM, absoluteUrl, localePath } from "@/lib/seo";
@@ -33,7 +34,13 @@ export function GET() {
     "",
     ...practiceAreas.map((area) => {
       const t = enPractice?.areas[area.slug];
-      return `- [${t?.title ?? area.title}](${link(`/oblasti-rada/${area.slug}`)}): ${t?.summary ?? area.summary}`;
+      const seo = getPracticeSeo(area.slug, "en");
+      const sr = getPracticeSeo(area.slug, "sr");
+      const ru = getPracticeSeo(area.slug, "ru");
+      const lead = seo ? `${seo.lead} ` : "";
+      const alsoKnown =
+        sr && ru ? ` In Serbian: "${sr.heading}"; in Russian: "${ru.heading}".` : "";
+      return `- [${t?.title ?? area.title}](${link(`/oblasti-rada/${area.slug}`)}): ${lead}${t?.summary ?? area.summary}${alsoKnown}`;
     }),
     "",
     "## Partners",
