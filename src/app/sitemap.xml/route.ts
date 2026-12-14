@@ -2,6 +2,7 @@ import { locales, defaultLocale, htmlLang } from "@/i18n/config";
 import { absoluteUrl, localePath } from "@/lib/seo";
 import { getSiteRoutes } from "@/lib/routes";
 import { getAllInsights } from "@/data/insights";
+import { BARIC_GUIDE_PATH, getBaricGuide } from "@/data/baric-guide";
 
 // Built on every request: the ISR version (revalidate = 60) kept serving the article
 // list from the last deploy on Vercel, so articles published since were missing. One
@@ -79,7 +80,21 @@ ${links}${lastmod}
 
   // No browser-view script here: Search Console reported the <xhtml:script> element
   // as a sitemap error, and a clean sitemap matters more than how it looks in a browser.
-  const allEntries = [...entries, ...postEntries];
+  // Vodič za Barič postoji samo na srpskom i ulazi u sitemap tek kad nije nacrt.
+  const guide = await getBaricGuide().catch(() => null);
+  const guideEntries =
+    guide && !guide.draft
+      ? [
+          `  <url>
+    <loc>${escapeXml(absoluteUrl(localePath("sr", BARIC_GUIDE_PATH)))}</loc>
+    <lastmod>${escapeXml(guide.updated)}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>`,
+        ]
+      : [];
+
+  const allEntries = [...entries, ...guideEntries, ...postEntries];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"

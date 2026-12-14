@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Newsreader, Instrument_Sans, Lora, Manrope } from "next/font/google";
 import MbLawMobileActions from "@/components/MbLawMobileActions";
+import MbLawNoticeBar from "@/components/MbLawNoticeBar";
+import { getBaricBanner } from "@/data/baric-guide";
 import ConsentBanner from "@/tracking/ConsentBanner";
 import TrackingHead from "@/tracking/TrackingHead";
 import TrackingProvider from "@/tracking/TrackingProvider";
@@ -121,6 +123,7 @@ export default async function RootLayout({
   if (!isLocale(locale)) notFound();
 
   const trackingEnabled = isTrackingEnabled();
+  const baricBanner = locale === "sr" ? await getBaricBanner() : null;
 
   const fontVariables =
     locale === "ru" ? `${lora.variable} ${manrope.variable}` : `${newsreader.variable} ${instrumentSans.variable}`;
@@ -139,6 +142,7 @@ export default async function RootLayout({
             __html: jsonLdString(organizationJsonLd(locale, getDictionary(locale).meta.homeDescription)),
           }}
         />
+        {baricBanner ? <MbLawNoticeBar locale={locale} banner={baricBanner} /> : null}
         {children}
         <MbLawMobileActions locale={locale} />
         <ConsentBanner locale={locale} />

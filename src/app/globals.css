@@ -343,3 +343,45 @@ p {
   caret-color: #f1eee7;
   box-shadow: 0 0 0 1000px #171512 inset;
 }
+
+/* Vodič za Barič: štampa i PDF. Tamni delovi postaju svetli, bez menija i podnožja. */
+@media print {
+  @page {
+    margin: 14mm 12mm;
+  }
+  .mb-guide {
+    background: #fff !important;
+  }
+  .mb-guide .mb-guide-dark {
+    background: #f4f1eb !important;
+    border: 1px solid #d6cebf;
+  }
+  .mb-guide .mb-guide-dark *:not([class*="text-[#C78B3E]"]) {
+    color: #171512 !important;
+  }
+  .mb-guide .mb-guide-hero {
+    background: #fff !important;
+    border: 0;
+    border-bottom: 1px solid #c9c0af;
+    padding: 28px 40px 28px !important;
+  }
+  .mb-guide .mb-guide-hero > div > div {
+    display: block !important;
+    margin-top: 0 !important;
+  }
+  .mb-guide .mb-guide-keypoints {
+    margin-top: 24px;
+    background: #f4f1eb !important;
+    border-color: #d6cebf !important;
+  }
+  .mb-guide .mb-guide-contact {
+    margin: 0 40px 0;
+    padding: 28px !important;
+  }
+  .mb-guide section {
+    break-inside: auto;
+  }
+  .mb-guide h2 {
+    break-after: avoid;
+  }
+}

@@ -12,6 +12,25 @@ export default defineConfig({
   title: "MB Law",
   projectId,
   dataset,
-  schema,
-  plugins: [structureTool(), visionTool({ defaultApiVersion: apiVersion })],
+  schema: {
+    ...schema,
+    // Vodič se ne pravi ručno ("+ Create"): postoji tačno jedan.
+    templates: (templates) => templates.filter((t) => t.schemaType !== "baricGuide"),
+  },
+  plugins: [
+    structureTool({
+      // "Vodič: Barič" je jedan jedini dokument: otvara se direktno, bez liste.
+      structure: (S) =>
+        S.list()
+          .title("Sadržaj")
+          .items([
+            S.listItem()
+              .title("Vodič: Barič")
+              .id("baricGuide")
+              .child(S.document().schemaType("baricGuide").documentId("baricGuide").title("Vodič: Barič")),
+            S.divider(),
+            ...S.documentTypeListItems().filter((item) => item.getId() !== "baricGuide"),
+          ]),
+    }),
+    visionTool({ defaultApiVersion: apiVersion })],
 });

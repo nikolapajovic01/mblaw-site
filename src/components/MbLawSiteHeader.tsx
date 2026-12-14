@@ -29,7 +29,7 @@ export default function MbLawSiteHeader({
 
   return (
     <header
-      className={`relative z-40 w-full ${
+      className={`relative z-40 w-full print:hidden ${
         menuOpen ? "bg-[#171512]" : overlay ? "" : "bg-[#1B1916]"
       }`}
     >

@@ -44,7 +44,7 @@ export default function MbLawFooter({
   return (
     <footer
       ref={footerRef}
-      className="relative w-full bg-[#171512] px-6 pt-16 md:px-[72px] md:pt-20"
+      className="relative w-full bg-[#171512] px-6 pt-16 md:px-[72px] md:pt-20 print:hidden"
     >
       <div className="mb-section-shell">
         <div className="grid gap-14 md:grid-cols-12 md:gap-x-16 lg:gap-x-20">
