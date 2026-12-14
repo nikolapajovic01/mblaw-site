@@ -62,3 +62,13 @@ export function useLockBodyScroll(locked: boolean) {
     };
   }, [locked]);
 }
+
+/**
+ * Pomera mobilni meni tako da počne tamo gde počinje zaglavlje. Kad je iznad
+ * zaglavlja traka (npr. obaveštenje o Bariču), meni je ne prekriva i stavke ne
+ * upadaju pod zaglavlje. Bez trake vrednost je 0 i meni je kao ranije.
+ */
+export function setMobileMenuTop(panel: HTMLElement | null, header: HTMLElement | null) {
+  const top = header?.getBoundingClientRect().top ?? 0;
+  panel?.style.setProperty("--mb-menu-top", `${Math.max(0, Math.round(top))}px`);
+}

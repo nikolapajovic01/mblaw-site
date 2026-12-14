@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import MbLawLangSwitch from "@/components/MbLawLangSwitch";
@@ -8,7 +9,7 @@ import {
   PracticeAreasTrigger,
   usePracticeAreasHover,
 } from "@/components/MbLawPracticeAreasMenu";
-import { useMobileMenu } from "@/components/useLockBodyScroll";
+import { setMobileMenuTop, useMobileMenu } from "@/components/useLockBodyScroll";
 import { defaultLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/dictionaries";
 import { getNavHref, getNavItems } from "@/i18n/nav";
@@ -22,6 +23,12 @@ export default function MbLawHero({
   const navItems = getNavItems(dict, locale);
   const { menuOpen, setMenuOpen, menuId } = useMobileMenu();
   const areas = usePracticeAreasHover();
+  const headerRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const toggleMenu = () => {
+    setMobileMenuTop(panelRef.current, headerRef.current);
+    setMenuOpen((v) => !v);
+  };
 
   return (
     <section
@@ -76,6 +83,7 @@ export default function MbLawHero({
 
       {/* header */}
       <header
+        ref={headerRef}
         className={`relative z-40 flex items-center justify-between px-6 pt-6 md:px-[72px] md:pt-[30px] ${
           menuOpen ? "bg-[#171512] pb-6" : ""
         }`}
@@ -156,7 +164,7 @@ export default function MbLawHero({
             aria-label={menuOpen ? dict.header.closeMenu : dict.header.openMenu}
             aria-expanded={menuOpen}
             aria-controls={menuId}
-            onClick={() => setMenuOpen((v) => !v)}
+            onClick={toggleMenu}
             className="flex h-7 w-7 flex-col items-center justify-center gap-[5px] lg:hidden"
           >
             <span
@@ -181,7 +189,8 @@ export default function MbLawHero({
       {/* mobile menu overlay */}
       <div
         id={menuId}
-        className={`fixed inset-0 z-30 flex flex-col bg-[#171512] px-6 pb-12 pt-36 transition-opacity duration-300 lg:hidden ${
+        ref={panelRef}
+        className={`fixed inset-x-0 bottom-0 top-[var(--mb-menu-top,0px)] z-30 flex flex-col bg-[#171512] px-6 pb-12 pt-36 transition-opacity duration-300 lg:hidden ${
           menuOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         aria-hidden={!menuOpen}
