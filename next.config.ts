@@ -1,5 +1,26 @@
 import type { NextConfig } from "next";
 
+const retiredTranslations: [locale: "en" | "ru", slug: string][] = [
+  ["en", "child-support-serbia"],
+  ["ru", "alimenty-na-rebenka-v-serbii"],
+  ["ru", "ekspropriatsiya-v-serbii"],
+  ["ru", "shtraf-za-prevyshenie-skorosti-v-serbii"],
+  ["en", "drink-driving-penalties-serbia"],
+  ["ru", "shtrafy-za-alkogol-za-rulem-v-serbii"],
+  ["en", "penalty-points-serbia-driving-licence"],
+  ["ru", "shtrafnye-bally-v-serbii"],
+  ["en", "car-accident-insurance-claim-serbia"],
+  ["ru", "vozmeshchenie-ushcherba-po-strakhovke-v-serbii"],
+  ["ru", "postanovlenie-o-pravonarushenii-v-serbii"],
+  ["en", "consensual-divorce-serbia"],
+  ["ru", "rastorzhenie-braka-po-soglasiyu-v-serbii"],
+  ["en", "lifelong-maintenance-agreement-serbia"],
+  ["ru", "dogovor-pozhiznennogo-soderzhaniya-v-serbii"],
+  ["ru", "registratsiya-sobstvennosti-v-kadastre-serbii"],
+  ["en", "statute-of-limitations-misdemeanours-serbia"],
+  ["ru", "srok-davnosti-pravonarusheniy-v-serbii"],
+];
+
 const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
@@ -112,6 +133,14 @@ const nextConfig: NextConfig = {
         destination: "/oblasti-rada/ostale-oblasti-rada",
         permanent: true,
       },
+      // Translations of domestic topics (traffic, family, misdemeanours) taken down in
+      // December 2026: foreign readers did not search for them, and they slowed indexing.
+      // The documents remain as drafts in Sanity; their old links go to that language's blog.
+      ...retiredTranslations.map(([locale, slug]) => ({
+        source: `/${locale}/blog/${slug}`,
+        destination: `/${locale}/blog`,
+        permanent: true,
+      })),
     ];
   },
 };
